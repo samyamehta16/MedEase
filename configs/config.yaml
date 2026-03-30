@@ -1,0 +1,89 @@
+# MedEase Configuration
+# All hyperparameters and paths in one place.
+
+paths:
+  data_raw: data/raw
+  data_processed: data/processed
+  models: data/models
+  logs: data/logs
+
+ocr:
+  tesseract_config: "--oem 3 --psm 6"
+  upscale_min_width: 1000
+  denoise_h: 10
+  clahe_clip_limit: 2.0
+  clahe_tile_size: 8
+  deskew_min_angle: 0.5
+
+ner:
+  spacy_model: en_core_sci_lg
+  spacy_fallback: en_core_web_sm
+  max_text_length: 100000
+
+rag:
+  embedding_model: all-MiniLM-L6-v2
+  collection_name: medease_knowledge
+  n_results: 3
+  chroma_persist_dir: data/chroma_db
+
+summarizer:
+  models:
+    short:
+      model_id: google/flan-t5-base
+      max_input: 512
+      min_output: 30
+      max_output: 100
+    medium:
+      model_id: facebook/bart-large-cnn
+      max_input: 1024
+      min_output: 60
+      max_output: 200
+    long:
+      model_id: facebook/bart-large-cnn
+      max_input: 1024
+      min_output: 100
+      max_output: 300
+    extra_long:
+      model_id: allenai/led-base-16384
+      max_input: 4096
+      min_output: 150
+      max_output: 450
+  scale_thresholds:
+    short: 500
+    medium: 2000
+    long: 5000
+  num_beams: 4
+  length_penalty: 2.0
+  no_repeat_ngram_size: 3
+
+training:
+  model_id: google/flan-t5-base
+  output_dir: data/models/flan-t5-medease
+  num_train_epochs: 3
+  per_device_train_batch_size: 4
+  per_device_eval_batch_size: 4
+  warmup_steps: 200
+  weight_decay: 0.01
+  logging_steps: 50
+  eval_steps: 200
+  save_steps: 400
+  max_source_length: 512
+  max_target_length: 150
+  learning_rate: 0.00003
+  fp16: true
+  push_to_hub: false
+
+evaluation:
+  batch_size: 8
+  rouge_use_stemmer: true
+  bertscore_model: distilbert-base-uncased
+  bertscore_lang: en
+
+data:
+  meqsum_hf_path: bigbio/meqsum
+  pubmed_hf_path: ccdv/pubmed-summarization
+  pubmed_split: train[:2000]
+  synthetic_count: 1000
+  train_split: 0.8
+  val_split: 0.1
+  test_split: 0.1
